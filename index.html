@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Granville Basketball Association (GBA) — Sydney community league. Fixtures, standings, teams, and sign-ups." />
+  <title>GBA — Granville Basketball Association</title>
+  <style>
+    :root{
+      --bg:#0b0b12;
+      --panel:#111127;
+      --panel2:#0f1023;
+      --text:#f4f4ff;
+      --muted:#b9b9d6;
+      --line:rgba(255,255,255,.10);
+      --accent:#a855f7;  /* purple */
+      --accent2:#22c55e; /* green */
+      --danger:#ef4444;  /* red */
+      --shadow: 0 18px 50px rgba(0,0,0,.55);
+      --radius: 18px;
+      --radius2: 26px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(168,85,247,.18), transparent 60%),
+        radial-gradient(800px 400px at 75% 25%, rgba(34,197,94,.10), transparent 55%),
+        radial-gradient(700px 420px at 40% 85%, rgba(239,68,68,.09), transparent 60%),
+        linear-gradient(180deg, #070710, #0b0b12);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    .container{width:min(1100px, 92%); margin:0 auto}
+
+    /* Top nav */
+    .nav{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(10px);
+      background: rgba(10,10,18,.65);
+      border-bottom:1px solid var(--line);
+    }
+    .nav-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:38px; height:38px;
+      border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,.25), transparent 60%),
+        linear-gradient(135deg, rgba(168,85,247,1), rgba(99,102,241,1));
+      box-shadow: 0 10px 30px rgba(168,85,247,.25);
+      position:relative;
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:9px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.18);
+    }
+
+    .links{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      font-weight:650;
+      color:var(--muted);
+    }
+    .links a{padding:8px 10px; border-radius:12px}
+    .links a:hover{background:rgba(255,255,255,.06); color:var(--text)}
+
+    .cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:750;
+      cursor:pointer;
+      transition:.18s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background:rgba(255,255,255,.09)}
+    .btn.primary{
+      border:1px solid rgba(168,85,247,.45);
+      background: linear-gradient(135deg, rgba(168,85,247,.95), rgba(99,102,241,.95));
+      box-shadow: 0 14px 40px rgba(168,85,247,.22);
+    }
+    .btn.primary:hover{filter:saturate(1.05); transform: translateY(-1px)}
+
+    .mobile-toggle{display:none}
+
+    /* Hero */
+    header.hero{padding:54px 0 26px}
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:28px;
+      align-items:stretch;
+    }
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--muted);
+      font-weight:700;
+    }
+    .dot{width:9px; height:9px; border-radius:999px; background:var(--accent2); box-shadow:0 0 0 5px rgba(34,197,94,.15)}
+
+    h1{
+      margin:16px 0 10px;
+      font-size: clamp(34px, 5vw, 54px);
+      line-height:1.02;
+      letter-spacing:-.8px;
+    }
+    .sub{
+      margin:0 0 18px;
+      color:var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height:1.6;
+      max-width: 56ch;
+    }
+    .hero-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-inner{padding:18px}
+
+    .stat-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+    }
+    .stat{
+      padding:14px 14px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .stat .k{font-size:22px; font-weight:900; letter-spacing:-.3px}
+    .stat .l{font-size:12px; color:var(--muted); margin-top:4px}
+
+    .mini{
+      margin-top:12px;
+      padding:14px;
+      border-radius: 16px;
+      background:
+        radial-gradient(360px 220px at 20% 20%, rgba(168,85,247,.25), transparent 55%),
+        rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .mini h3{margin:0 0 8px; font-size:14px; letter-spacing:.2px}
+    .mini p{margin:0; color:var(--muted); font-size:13px; line-height:1.5}
+
+    /* Sections */
+    section{padding:26px 0}
+    .section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:14px}
+    .section-head h2{margin:0; font-size:22px; letter-spacing:-.2px}
+    .section-head p{margin:0; color:var(--muted); max-width:60ch; font-size:14px; line-height:1.5}
+
+    .grid-2{display:grid; grid-template-columns: 1fr 1fr; gap:14px}
+
+    .table-wrap{overflow:visible}
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    .table th,.table td{padding:12px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+    .table th{font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted)}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+    }
+    .pill.live{color:#d1fae5; border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12)}
+    .pill.deadline{color:#fef3c7; border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12)}
+
+    .team-grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
+    .team{
+      padding:14px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .team .name{font-weight:900; letter-spacing:-.2px}
+    .team .meta{margin-top:6px; color:var(--muted); font-size:13px; line-height:1.4}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+
+    .footer{
+      padding:34px 0 44px;
+      color:var(--muted);
+      border-top:1px solid var(--line);
+      margin-top:18px;
+    }
+    .footer small{display:block; line-height:1.6}
+
+    /* Bottom bar (mobile) */
+    .bottom-bar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      z-index:60;
+      padding:10px 12px;
+      background: rgba(10,10,18,.72);
+      backdrop-filter: blur(12px);
+      border-top:1px solid var(--line);
+      display:none;
+    }
+    .bottom-bar .wrap{display:flex; gap:10px}
+    .bottom-bar a, .bottom-bar button{flex:1}
+
+    /* Menu sheet (mobile) */
+    .menu-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding:14px;
+      z-index:90;
+    }
+    .menu-sheet{
+      width:min(520px, 100%);
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(17,17,39,.98), rgba(11,11,18,.98));
+      box-shadow: 0 24px 70px rgba(0,0,0,.65);
+      overflow:hidden;
+    }
+    .menu-sheet .top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 14px; border-bottom:1px solid var(--line)}
+    .menu-sheet .links{display:grid; gap:10px; padding:14px}
+    .menu-sheet .links a{display:flex; align-items:center; justify-content:space-between; padding:14px; border-radius:18px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:var(--text); font-weight:800}
+    .menu-sheet .links a span{color:var(--muted); font-weight:800}
+
+    @media (max-width: 720px){
+      .bottom-bar{display:block}
+      body{padding-bottom:74px} /* space for bottom bar */
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:100;
+    }
+    .modal{
+      width:min(560px, 100%);
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(17,17,39,.98), rgba(11,11,18,.98));
+      box-shadow: 0 24px 70px rgba(0,0,0,.65);
+      overflow:hidden;
+    }
+    .modal .top{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 16px; border-bottom:1px solid var(--line)}
+    .modal .top b{font-size:14px}
+    .modal .body{padding:16px}
+    .modal .body p{margin:0 0 10px; color:var(--muted); line-height:1.55}
+    .modal .body input, .modal .body textarea{
+      width:100%;
+      margin-top:10px;
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      outline:none;
+    }
+    .modal .body textarea{min-height:110px; resize:vertical}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; padding:16px; border-top:1px solid var(--line)}
+
+    /* Responsive */
+    @media (max-width: 920px){
+      .hero-grid{grid-template-columns: 1fr;}
+      .team-grid{grid-template-columns: repeat(2, 1fr)}
+    }
+    @media (max-width: 720px){
+      .links{display:none}
+      .mobile-toggle{display:inline-flex}
+      .stat-grid{grid-template-columns:1fr;}
+      .grid-2,.split{grid-template-columns:1fr}
+      .team-grid{grid-template-columns:1fr}
+      header.hero{padding:42px 0 18px}
+
+      /* Bigger taps + better stacking */
+      .btn{padding:12px 14px; border-radius:16px}
+      .hero-actions{gap:10px}
+      .hero-actions .btn{flex: 1 1 100%; width:100%}
+      .nav-inner{gap:10px}
+      .brand span{font-size:14px}
+
+      /* Tables: allow horizontal scroll instead of squishing */
+      .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+      .table{min-width: 640px}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- NAV -->
+  <div class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="GBA Home">
+        <span class="logo" aria-hidden="true"></span>
+        <span>GBA <span style="color:var(--muted); font-weight:800">| Granville Basketball Association</span></span>
+      </a>
+
+      <nav class="links" aria-label="Primary">
+        <a href="#fixtures">Fixtures</a>
+        <a href="#standings">Standings</a>
+        <a href="#teams">Teams</a>
+        <a href="#media">Media</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="cta">
+        <button class="btn mobile-toggle" id="menuBtn">Menu</button>
+        <a class="btn" href="#contact">Sponsor Us</a>
+        <button class="btn primary" id="joinBtn">Join / Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge"><span class="dot" aria-hidden="true"></span> Sydney • Community League • Season 4</span>
+        <h1>Where the city’s grinders become stars.</h1>
+        <p class="sub">The <b>Granville Basketball Association (GBA)</b> is a fast-paced Sydney community league built on competition, culture, and clean hoops. Fixtures, standings, teams, and highlights — all in one spot.</p>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="#fixtures">View this week’s fixtures</a>
+          <a class="btn" href="#media">Watch highlights</a>
+          <a class="btn" href="#standings">See standings</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">
+            <div>
+              <div class="pill live">● Live Season</div>
+              <h3 style="margin:10px 0 0; font-size:16px; letter-spacing:-.2px">Quick Snapshot</h3>
+              <p style="margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.5">Update these numbers anytime (top-right script section). Perfect for IG bio link.</p>
+            </div>
+            <div class="pill deadline">Trade Deadline: <span id="deadlineText">TBA</span></div>
+          </div>
+
+          <div class="stat-grid" style="margin-top:14px">
+            <div class="stat"><div class="k" id="statTeams">7</div><div class="l">Teams</div></div>
+            <div class="stat"><div class="k" id="statPlayers">35</div><div class="l">Players</div></div>
+            <div class="stat"><div class="k" id="statWeeks">Season 4</div><div class="l">Current Season</div></div>
+          </div>
+
+          <div class="mini">
+            <h3>Next Event</h3>
+            <p><b id="nextEventTitle">Sunday League Night</b><br/>
+              <span id="nextEventMeta">Two courts • Fixtures below • Bring your energy</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FIXTURES -->
+  <section id="fixtures">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Fixtures</h2>
+          <p>Drop your weekly schedule here. Mark games you’re recording with 🎥. Keep it clean and easy to read on mobile.</p>
+        </div>
+        <span class="pill">Last updated: <span id="lastUpdated">—</span></span>
+      </div>
+
+      <div class="card">
+        <div class="card-inner" style="padding:0">
+          <div class="table-wrap" aria-label="Scrollable fixtures table">
+          <table class="table" aria-label="Fixtures table">
+            <thead>
+              <tr>
+                <th style="width:120px">Round</th>
+                <th>Court A</th>
+                <th>Court B</th>
+              </tr>
+            </thead>
+            <tbody id="fixturesBody">
+              <!-- Filled by JS below -->
+            </tbody>
+          </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANDINGS + RULES -->
+  <section id="standings">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Standings</h2>
+          <p>Update W–L as games finish. Add PF/PA if you track it. Use this section for quick league facts too.</p>
+        </div>
+        <span class="pill">Format: Seeds 4–5 (3-game series)</span>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-inner" style="padding:0">
+            <div class="table-wrap" aria-label="Scrollable standings table">
+            <table class="table" aria-label="Standings table">
+              <thead>
+                <tr>
+                  <th style="width:44px">#</th>
+                  <th>Team</th>
+                  <th style="width:70px">W</th>
+                  <th style="width:70px">L</th>
+                  <th style="width:90px">Pct</th>
+                </tr>
+              </thead>
+              <tbody id="standingsBody">
+                <!-- Filled by JS below -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-inner">
+            <h3 style="margin:0 0 10px; font-size:16px">Key Notes</h3>
+            <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.7; font-size:14px">
+              <li><b>Playoffs:</b> Seeds <b>1–3</b> qualify automatically. Seeds <b>4–5</b> play a <b>best-of-3</b> series.</li>
+              <li><b>No play-ins</b> for seeds <b>6–7</b> (keeps the schedule tight for All-Star + events).</li>
+              <li><b>Game duties:</b> the team playing next covers <b>recording, reffing, or stats</b> as assigned.</li>
+            </ul>
+
+            <div class="mini" style="margin-top:14px">
+              <h3>Commissioner’s Message</h3>
+              <p id="commissionerMsg">Consistency builds culture. Bring the energy, respect the whistle, and let the hoop talk.</p>
+            </div>
+
+            <div class="hero-actions" style="margin-top:12px">
+              <button class="btn" id="copyLinkBtn">Copy site link</button>
+              <button class="btn primary" id="shareBtn">Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Teams</h2>
+          <p>Show the league lineup. Add captains/GM names, or keep it simple.</p>
+        </div>
+        <span class="pill">Season 4 roster</span>
+      </div>
+
+      <div class="team-grid" id="teamsGrid">
+        <!-- Filled by JS below -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDIA -->
+  <section id="media">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Media</h2>
+          <p>Put your Instagram, TikTok, YouTube, and highlight uploads here. Replace the placeholders with real links.</p>
+        </div>
+        <span class="pill">🎥 Highlights • Posters • Hot Takes</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-inner">
+            <h3 style="margin:0 0 8px; font-size:16px">Watch Highlights</h3>
+            <p style="margin:0; color:var(--muted); line-height:1.6; font-size:14px">Link your highlight playlist or weekly uploads.</p>
+            <div class="hero-actions" style="margin-top:12px">
+              <a class="btn primary" href="#" id="ytLink" target="_blank" rel="noopener">YouTube</a>
+              <a class="btn" href="#" id="tiktokLink" target="_blank" rel="noopener">TikTok</a>
+              <a class="btn" href="#" id="igLink" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-inner">
+            <h3 style="margin:0 0 8px; font-size:16px">Weekly Drops</h3>
+            <p style="margin:0; color:var(--muted); line-height:1.6; font-size:14px">Add your weekly poster, standings update, or “deadline chaos” hype pieces.</p>
+            <div class="mini" style="margin-top:12px">
+              <h3>Template</h3>
+              <p><b>BREAKING:</b> Trade deadline approaches. League insiders expect <b>chaos</b>. Who’s next to move?</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Contact</h2>
+          <p>For sponsorships, team registration, refs, filming, or general league questions.</p>
+        </div>
+        <span class="pill">Sydney / Granville</span>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-inner">
+            <h3 style="margin:0 0 8px; font-size:16px">Reach the League</h3>
+            <p style="margin:0; color:var(--muted); line-height:1.6; font-size:14px">Update these with your real contact details.</p>
+
+            <div style="margin-top:12px; display:grid; gap:10px">
+              <div class="team">
+                <div class="name">Email</div>
+                <div class="meta"><a id="emailLink" href="mailto:gba@example.com">gba@example.com</a></div>
+              </div>
+              <div class="team">
+                <div class="name">Phone</div>
+                <div class="meta"><a id="phoneLink" href="tel:+61400000000">+61 4 0000 0000</a></div>
+              </div>
+              <div class="team">
+                <div class="name">Location</div>
+                <div class="meta" id="locationText">Granville, Sydney</div>
+              </div>
+            </div>
+
+            <div class="hero-actions" style="margin-top:12px">
+              <button class="btn primary" id="joinBtn2">Join / Register</button>
+              <a class="btn" href="#media">See media</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-inner">
+            <h3 style="margin:0 0 8px; font-size:16px">Sponsor Packages</h3>
+            <p style="margin:0; color:var(--muted); line-height:1.6; font-size:14px">Add tiers when you’re ready. Keep it simple for now.</p>
+
+            <div style="margin-top:12px; display:grid; gap:10px">
+              <div class="team">
+                <div class="name">Bronze</div>
+                <div class="meta">Logo on posters + shoutout (monthly)</div>
+              </div>
+              <div class="team">
+                <div class="name">Silver</div>
+                <div class="meta">Logo on posters + highlights mention (weekly)</div>
+              </div>
+              <div class="team">
+                <div class="name">Gold</div>
+                <div class="meta">Naming rights for event + jersey patch</div>
+              </div>
+            </div>
+
+            <div class="mini" style="margin-top:12px">
+              <h3>Ready to sponsor?</h3>
+              <p>Hit the league up and we’ll send a one-page sponsor deck.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MOBILE BOTTOM BAR -->
+  <div class="bottom-bar" aria-label="Mobile quick actions">
+    <div class="container wrap">
+      <a class="btn" href="#fixtures">Fixtures</a>
+      <a class="btn" href="#standings">Standings</a>
+      <button class="btn primary" id="joinBtnBottom">Join</button>
+    </div>
+  </div>
+
+  <!-- MOBILE MENU SHEET -->
+  <div class="menu-backdrop" id="menuBackdrop" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="menu-sheet">
+      <div class="top">
+        <b>Menu</b>
+        <button class="btn" id="closeMenu" aria-label="Close menu">Close</button>
+      </div>
+      <div class="links">
+        <a href="#fixtures" class="menuLink">Fixtures <span>→</span></a>
+        <a href="#standings" class="menuLink">Standings <span>→</span></a>
+        <a href="#teams" class="menuLink">Teams <span>→</span></a>
+        <a href="#media" class="menuLink">Media <span>→</span></a>
+        <a href="#contact" class="menuLink">Contact <span>→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="container">
+      <small><b>GBA — Granville Basketball Association</b> • Built for community hoops in Sydney.</small>
+      <small>© <span id="year"></span> GBA. All rights reserved.</small>
+    </div>
+  </div>
+
+  <!-- JOIN MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="top">
+        <b id="modalTitle">Join / Register</b>
+        <button class="btn" id="closeModal" aria-label="Close">Close</button>
+      </div>
+      <div class="body">
+        <p>Drop your registration form link here (Google Form, Typeform, etc). For now, this form will open your email with a pre-filled message.</p>
+        <input id="joinName" placeholder="Your name" />
+        <input id="joinPhone" placeholder="Phone number" />
+        <textarea id="joinMsg" placeholder="Message (position, experience, team preference, etc)"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn" id="emailDraft">Create email draft</button>
+        <button class="btn primary" id="copyText">Copy message</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*********************
+     * QUICK EDIT DATA
+     * Update these values and refresh the page.
+     *********************/
+    const SITE = {
+      seasonLabel: "Season 4",
+      teamsCount: 7,
+      playersCount: 35,
+      tradeDeadline: "TBA",
+      nextEvent: {
+        title: "Sunday League Night",
+        meta: "Two courts • Fixtures below • Bring your energy",
+      },
+      commissionerMsg: "Consistency builds culture. Bring the energy, respect the whistle, and let the hoop talk.",
+      links: {
+        youtube: "#",   // paste your link
+        tiktok: "#",    // paste your link
+        instagram: "#"  // paste your link
+      },
+      contact: {
+        email: "gba@example.com",
+        phone: "+61400000000",
+        location: "Granville, Sydney"
+      },
+      teams: [
+        { name: "OGs", meta: "Legacy franchise • Built for big moments" },
+        { name: "Locked In", meta: "Defence first • Relentless pace" },
+        { name: "Resurrection", meta: "Fast-break pressure • Deep rotation" },
+        { name: "Show Time", meta: "Shot makers • Crowd energy" },
+        { name: "Flight Crew", meta: "Athletic wings • Transition killers" },
+        { name: "Dub Squad", meta: "Physical • Built for a scrap" },
+        { name: "Hoop Dreams", meta: "Young core • High ceiling" },
+      ],
+      fixtures: [
+        { round: "Round 1", courtA: "🎥 Locked In 8–5 OGs", courtB: "Resurrection 8–6 Show Time" },
+        { round: "Round 2", courtA: "Dub Squad 7–3 Flight Crew", courtB: "🎥 Hoop Dreams 3–7 Show Time" },
+        { round: "Round 3", courtA: "🎥 Locked In 3–7 Dub Squad", courtB: "OGs 7–2 Flight Crew" },
+        { round: "Round 4", courtA: "Resurrection 7–4 Dub Squad", courtB: "🎥 Hoop Dreams 3–7 Flight Crew" },
+        { round: "Round 5", courtA: "🎥 Locked In vs Flight Crew", courtB: "OGs vs Show Time" },
+      ],
+      standings: [
+        { team: "Resurrection", w: 6, l: 2 },
+        { team: "Locked In", w: 5, l: 3 },
+        { team: "OGs", w: 4, l: 3 },
+        { team: "Flight Crew", w: 3, l: 4 },
+        { team: "Show Time", w: 3, l: 4 },
+        { team: "Dub Squad", w: 2, l: 5 },
+        { team: "Hoop Dreams", w: 1, l: 6 },
+      ]
+    };
+
+    /*********************
+     * RENDER
+     *********************/
+    const $ = (id) => document.getElementById(id);
+
+    function pct(w,l){
+      const g = w + l;
+      if(!g) return "0.000";
+      return (w/g).toFixed(3);
+    }
+
+    function renderFixtures(){
+      const tbody = $("fixturesBody");
+      tbody.innerHTML = "";
+      SITE.fixtures.forEach((f) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${f.round}</b></td>
+          <td>${f.courtA}</td>
+          <td>${f.courtB}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderStandings(){
+      const tbody = $("standingsBody");
+      tbody.innerHTML = "";
+      // sort by win% then wins
+      const sorted = [...SITE.standings].sort((a,b) => {
+        const pa = a.w/(a.w+a.l||1);
+        const pb = b.w/(b.w+b.l||1);
+        if(pb !== pa) return pb - pa;
+        return (b.w - a.w);
+      });
+      sorted.forEach((s, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${i+1}</b></td>
+          <td>${s.team}</td>
+          <td>${s.w}</td>
+          <td>${s.l}</td>
+          <td>${pct(s.w, s.l)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderTeams(){
+      const grid = $("teamsGrid");
+      grid.innerHTML = "";
+      SITE.teams.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "team";
+        div.innerHTML = `<div class="name">${t.name}</div><div class="meta">${t.meta}</div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function setTop(){
+      $("statTeams").textContent = SITE.teamsCount;
+      $("statPlayers").textContent = SITE.playersCount;
+      $("statWeeks").textContent = SITE.seasonLabel;
+      $("deadlineText").textContent = SITE.tradeDeadline;
+      $("nextEventTitle").textContent = SITE.nextEvent.title;
+      $("nextEventMeta").textContent = SITE.nextEvent.meta;
+      $("commissionerMsg").textContent = SITE.commissionerMsg;
+
+      // links
+      $("ytLink").href = SITE.links.youtube;
+      $("tiktokLink").href = SITE.links.tiktok;
+      $("igLink").href = SITE.links.instagram;
+
+      // contact
+      $("emailLink").textContent = SITE.contact.email;
+      $("emailLink").href = `mailto:${SITE.contact.email}`;
+      $("phoneLink").textContent = SITE.contact.phone;
+      $("phoneLink").href = `tel:${SITE.contact.phone}`;
+      $("locationText").textContent = SITE.contact.location;
+
+      // footer
+      $("year").textContent = new Date().getFullYear();
+      $("lastUpdated").textContent = new Date().toLocaleString();
+    }
+
+    function openModal(){
+      $("modalBackdrop").style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(){
+      $("modalBackdrop").style.display = "none";
+      document.body.style.overflow = "auto";
+    }
+
+    // share / copy
+    async function copyLink(){
+      try{
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Link copied!");
+      } catch {
+        prompt("Copy this link:", window.location.href);
+      }
+    }
+
+    async function shareSite(){
+      const data = { title: "GBA", text: "GBA — fixtures, standings, teams", url: window.location.href };
+      if(navigator.share){
+        try { await navigator.share(data); } catch(e){}
+      } else {
+        copyLink();
+      }
+    }
+
+    function getJoinMessage(){
+      const name = $("joinName").value.trim();
+      const phone = $("joinPhone").value.trim();
+      const msg = $("joinMsg").value.trim();
+      return `Hi GBA,\n\nI’d like to join/register for ${SITE.seasonLabel}.\n\nName: ${name || "—"}\nPhone: ${phone || "—"}\n\nMessage:\n${msg || "—"}\n\nThanks!`;
+    }
+
+    function createEmailDraft(){
+      const subject = encodeURIComponent(`GBA Registration — ${SITE.seasonLabel}`);
+      const body = encodeURIComponent(getJoinMessage());
+      window.location.href = `mailto:${SITE.contact.email}?subject=${subject}&body=${body}`;
+    }
+
+    async function copyMessage(){
+      const text = getJoinMessage();
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("Message copied!");
+      } catch {
+        prompt("Copy this message:", text);
+      }
+    }
+
+    // mobile menu (simple)
+    function openMenu(){
+      $("menuBackdrop").style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+    function closeMenu(){
+      $("menuBackdrop").style.display = "none";
+      document.body.style.overflow = "auto";
+    }
+
+    // init
+    setTop();
+    renderFixtures();
+    renderStandings();
+    renderTeams();
+
+    // listeners
+    $("joinBtn").addEventListener("click", openModal);
+    $("joinBtn2").addEventListener("click", openModal);
+    $("closeModal").addEventListener("click", closeModal);
+    $("modalBackdrop").addEventListener("click", (e)=>{ if(e.target.id === "modalBackdrop") closeModal(); });
+
+    $("copyLinkBtn").addEventListener("click", copyLink);
+    $("shareBtn").addEventListener("click", shareSite);
+    $("emailDraft").addEventListener("click", createEmailDraft);
+    $("copyText").addEventListener("click", copyMessage);
+    $("menuBtn").addEventListener("click", openMenu);
+    $("closeMenu").addEventListener("click", closeMenu);
+    $("menuBackdrop").addEventListener("click", (e)=>{ if(e.target.id === "menuBackdrop") closeMenu(); });
+    document.querySelectorAll('.menuLink').forEach(a => a.addEventListener('click', closeMenu));
+
+    $("joinBtnBottom").addEventListener("click", openModal);
+  </script>
+</body>
+</html>
+
